@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>일본어 신자체 한자 플래시카드</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge {
+      background: #e0e7ff;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* 상단 컨트롤 바 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--card-bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .toolbar select, .toolbar input, .toolbar button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .toolbar button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .toolbar button:hover {
+      background: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 진행률 바 */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* 독립형 플래시카드 영역 (회전 애니메이션 없이 즉시 전환) */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      min-height: 360px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .side-indicator {
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+    }
+
+    .side-indicator.back-mode {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .status-tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .status-unknown {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .status-known {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-review {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* 앞면 스타일 */
+    .front-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    .kanji-word {
+      font-size: 4rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .tap-hint {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* 뒷면 스타일 */
+    .back-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 0;
+      cursor: default;
+    }
+
+    .back-top {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .back-kanji {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .back-reading {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .back-meaning {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #334155;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .examples-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .example-item {
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .ex-ja {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.5;
+    }
+
+    .ex-ko {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* 하단 버튼 컨트롤 */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.05s, background-color 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-nav {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-nav:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-flip {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-flip:hover {
+      background: var(--primary-hover);
+    }
+
+    /* 암기 상태 체크 버튼 */
+    .mark-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-review {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .btn-review:hover {
+      background: #fecaca;
+    }
+
+    .btn-known {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .btn-known:hover {
+      background: #a7f3d0;
+    }
+
+    .shortcut-guide {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .tts-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .tts-btn:hover {
+      background: #dbeafe;
+    }
+
+    @media (max-width: 480px) {
+      .kanji-word {
+        font-size: 3rem;
+      }
+      .card {
+        padding: 24px 18px;
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🇯🇵 일본어 신자체 한자 플래시카드</h1>
+      <span class="badge" id="totalBadge">총 0단어</span>
+    </header>
+
+    <div class="toolbar">
+      <select id="filterSelect" title="학습 필터">
+        <option value="all">전체 단어</option>
+        <option value="unmastered">미암기 + 복습필요</option>
+        <option value="review">복습필요만</option>
+        <option value="known">암기완료만</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="한자, 후리가나, 뜻 검색..." />
+      <button id="shuffleBtn" title="순서 섞기">🔀 섞기</button>
+      <button id="resetOrderBtn" title="원래 순서로">↺ 순차</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="counterText">0 / 0</span>
+        <span id="statsText">암기완료: 0 | 복습필요: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- 독립형 카드 영역: 다음 카드로 넘어가면 무조건 앞면(한자)만 초기화되어 표시됨 -->
+    <div class="card" id="flashcard">
+      <div class="card-header">
+        <span class="side-indicator" id="sideIndicator">앞면 · 한자</span>
+        <span class="status-tag status-unknown" id="statusTag">학습 전</span>
+      </div>
+
+      <div class="front-view" id="frontView">
+        <div class="kanji-word" id="frontWord">-</div>
+        <div class="tap-hint">카드를 클릭하거나 [Space] 키를 눌러 뜻과 예문 확인</div>
+      </div>
+
+      <div class="back-view" id="backView">
+        <div class="back-top">
+          <span class="back-kanji" id="backWord">-</span>
+          <span class="back-reading" id="backReading">-</span>
+          <button class="tts-btn" id="speakBtn" type="button">🔊 발음 듣기</button>
+          <div class="back-meaning" id="backMeaning">-</div>
+        </div>
+        <ul class="examples-list" id="examplesList"></ul>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-nav" id="prevBtn">← 이전 (←)</button>
+      <button class="btn btn-flip" id="toggleSideBtn">뒷면 보기 (Space)</button>
+      <button class="btn btn-nav" id="nextBtn">다음 (→) →</button>
+    </div>
+
+    <div class="mark-controls">
+      <button class="btn btn-review" id="markReviewBtn">✕ 복습 필요 (1)</button>
+      <button class="btn btn-known" id="markKnownBtn">✓ 암기 완료 (2)</button>
+    </div>
+
+    <div class="shortcut-guide">
+      단축키: [Space / Enter] 앞·뒷면 전환 · [← / →] 이전·다음 단어 · [1] 복습 필요 · [2] 암기 완료
+    </div>
+  </div>
+
+  <!-- 분리된 단어 데이터베이스 파일 로드 -->
+  <script src="vocab_db.js"></script>
+  <script>
+    const STORAGE_KEY = "jp_kanji_flashcard_status_v1";
+    let statusMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    // 원본 데이터에 고유 인덱스 부여
+    const originalList = (typeof VOCAB_DB !== "undefined" ? VOCAB_DB : []).map((item, idx) => ({
+      ...item,
+      id: item.word
+    }));
+
+    let workingList = [...originalList];
+    let currentIndex = 0;
+    let isBack = false; // 항상 false(앞면)로 시작하며, 카드 이동 시 무조건 false로 리셋
+
+    const frontView = document.getElementById("frontView");
+    const backView = document.getElementById("backView");
+    const sideIndicator = document.getElementById("sideIndicator");
+    const statusTag = document.getElementById("statusTag");
+    const frontWord = document.getElementById("frontWord");
+    const backWord = document.getElementById("backWord");
+    const backReading = document.getElementById("backReading");
+    const backMeaning = document.getElementById("backMeaning");
+    const examplesList = document.getElementById("examplesList");
+    const counterText = document.getElementById("counterText");
+    const statsText = document.getElementById("statsText");
+    const progressFill = document.getElementById("progressFill");
+    const totalBadge = document.getElementById("totalBadge");
+    const toggleSideBtn = document.getElementById("toggleSideBtn");
+    const filterSelect = document.getElementById("filterSelect");
+    const searchInput = document.getElementById("searchInput");
+
+    function saveStatus() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(statusMap));
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = originalList.length;
+      let knownCount = 0;
+      let reviewCount = 0;
+      originalList.forEach(item => {
+        if (statusMap[item.id] === "known") knownCount++;
+        else if (statusMap[item.id] === "review") reviewCount++;
+      });
+      totalBadge.textContent = `총 ${total}단어`;
+      statsText.textContent = `암기완료: ${knownCount} | 복습필요: ${reviewCount}`;
+    }
+
+    function applyFilterAndSearch(keepCurrentWord = false) {
+      const prevWord = workingList[currentIndex]?.id;
+      const filterVal = filterSelect.value;
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      workingList = originalList.filter(item => {
+        const st = statusMap[item.id] || "unknown";
+        if (filterVal === "unmastered" && st === "known") return false;
+        if (filterVal === "review" && st !== "review") return false;
+        if (filterVal === "known" && st !== "known") return false;
+
+        if (keyword) {
+          const inWord = item.word.toLowerCase().includes(keyword);
+          const inReading = item.reading.toLowerCase().includes(keyword);
+          const inMeaning = item.meaning.toLowerCase().includes(keyword);
+          return inWord || inReading || inMeaning;
+        }
+        return true;
+      });
+
+      if (keepCurrentWord && prevWord) {
+        const foundIdx = workingList.findIndex(item => item.id === prevWord);
+        currentIndex = foundIdx >= 0 ? foundIdx : 0;
+      } else {
+        currentIndex = 0;
+      }
+
+      isBack = false;
+      renderCard();
+    }
+
+    function setSide(showBack) {
+      isBack = showBack;
+      if (isBack) {
+        frontView.style.display = "none";
+        backView.style.display = "flex";
+        sideIndicator.textContent = "뒷면 · 후리가나 / 뜻 / 예문";
+        sideIndicator.classList.add("back-mode");
+        toggleSideBtn.textContent = "앞면 보기 (Space)";
+      } else {
+        backView.style.display = "none";
+        frontView.style.display = "flex";
+        sideIndicator.textContent = "앞면 · 한자";
+        sideIndicator.classList.remove("back-mode");
+        toggleSideBtn.textContent = "뒷면 보기 (Space)";
+      }
+    }
+
+    function renderCard() {
+      updateStats();
+
+      if (workingList.length === 0) {
+        frontWord.textContent = "단어 없음";
+        backWord.textContent = "-";
+        backReading.textContent = "";
+        backMeaning.textContent = "조건에 맞는 단어가 없습니다.";
+        examplesList.innerHTML = "";
+        counterText.textContent = "0 / 0";
+        progressFill.style.width = "0%";
+        statusTag.textContent = "-";
+        statusTag.className = "status-tag status-unknown";
+        setSide(false);
+        return;
+      }
+
+      if (currentIndex >= workingList.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = workingList.length - 1;
+
+      const item = workingList[currentIndex];
+      const st = statusMap[item.id] || "unknown";
+
+      // 상태 뱃지 업데이트
+      if (st === "known") {
+        statusTag.textContent = "✓ 암기 완료";
+        statusTag.className = "status-tag status-known";
+      } else if (st === "review") {
+        statusTag.textContent = "✕ 복습 필요";
+        statusTag.className = "status-tag status-review";
+      } else {
+        statusTag.textContent = "학습 전";
+        statusTag.className = "status-tag status-unknown";
+      }
+
+      // 앞면 데이터
+      frontWord.textContent = item.word;
+
+      // 뒷면 데이터
+      backWord.textContent = item.word;
+      backReading.textContent = item.reading;
+      backMeaning.textContent = item.meaning;
+
+      examplesList.innerHTML = "";
+      (item.examples || []).forEach((ex, idx) => {
+        const li = document.createElement("li");
+        li.className = "example-item";
+        li.innerHTML = `
+          <div class="ex-ja">${idx + 1}. ${ex.ja}</div>
+          <div class="ex-ko">${ex.ko}</div>
+        `;
+        examplesList.appendChild(li);
+      });
+
+      // 진행도 업데이트
+      counterText.textContent = `${currentIndex + 1} / ${workingList.length}`;
+      const pct = ((currentIndex + 1) / workingList.length) * 100;
+      progressFill.style.width = `${pct}%`;
+
+      // 독립 표시 보장: 새 카드로 이동할 때마다 항상 앞면부터 보여줌
+      setSide(isBack);
+    }
+
+    function goNext() {
+      if (workingList.length === 0) return;
+      isBack = false; // 다음 단어 넘어갈 때 뒷면 노출 방지 (즉시 앞면 초기화)
+      currentIndex = (currentIndex + 1) % workingList.length;
+      renderCard();
+    }
+
+    function goPrev() {
+      if (workingList.length === 0) return;
+      isBack = false; // 이전 단어 넘어갈 때 뒷면 노출 방지 (즉시 앞면 초기화)
+      currentIndex = (currentIndex - 1 + workingList.length) % workingList.length;
+      renderCard();
+    }
+
+    function markCurrent(state) {
+      if (workingList.length === 0) return;
+      const item = workingList[currentIndex];
+      statusMap[item.id] = state;
+      saveStatus();
+
+      // 필터가 걸려있는 경우 목록 갱신 후 자연스럽게 다음 단어 표시
+      const filterVal = filterSelect.value;
+      if (filterVal !== "all") {
+        const prevIdx = currentIndex;
+        applyFilterAndSearch(false);
+        currentIndex = Math.min(prevIdx, Math.max(0, workingList.length - 1));
+        isBack = false;
+        renderCard();
+      } else {
+        goNext();
+      }
+    }
+
+    // 일본어 음성 읽기 (Web Speech API)
+    function speakWord() {
+      if (workingList.length === 0 || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const item = workingList[currentIndex];
+      // 후리가나(첫 번째 읽기) 또는 한자 발음
+      const textToSpeak = item.word.replace(/～/g, "");
+      const utter = new SpeechSynthesisUtterance(textToSpeak);
+      utter.lang = "ja-JP";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 이벤트 연결
+    document.getElementById("flashcard").addEventListener("click", (e) => {
+      if (e.target.closest("#speakBtn")) return;
+      if (!isBack) {
+        setSide(true);
+      }
+    });
+
+    document.getElementById("toggleSideBtn").addEventListener("click", () => {
+      setSide(!isBack);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", goNext);
+    document.getElementById("prevBtn").addEventListener("click", goPrev);
+    document.getElementById("markReviewBtn").addEventListener("click", () => markCurrent("review"));
+    document.getElementById("markKnownBtn").addEventListener("click", () => markCurrent("known"));
+    document.getElementById("speakBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakWord();
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      for (let i = workingList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [workingList[i], workingList[j]] = [workingList[j], workingList[i]];
+      }
+      currentIndex = 0;
+      isBack = false;
+      renderCard();
+    });
+
+    document.getElementById("resetOrderBtn").addEventListener("click", () => {
+      applyFilterAndSearch(false);
+    });
+
+    filterSelect.addEventListener("change", () => applyFilterAndSearch(false));
+    searchInput.addEventListener("input", () => applyFilterAndSearch(false));
+
+    // 키보드 단축키
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === searchInput) return;
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        setSide(!isBack);
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        goNext();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key === "1") {
+        markCurrent("review");
+      } else if (e.key === "2") {
+        markCurrent("known");
+      }
+    });
+
+    // 초기 렌더링
+    renderCard();
+  </script>
+</body>
+</html>
