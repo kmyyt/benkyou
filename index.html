@@ -453,18 +453,21 @@
     </div>
   </div>
 
-  <!-- 분리된 단어 데이터베이스 파일 로드 -->
-  <script src="vocab_db.js"></script>
-  <script src="vocab_db_2.js"></script>
-  <script>
-    const STORAGE_KEY = "jp_kanji_flashcard_status_v1";
-    let statusMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+<!-- 분리된 단어 데이터베이스 파일 로드 -->
+<script src="vocab_db.js"></script>
+<script src="vocab_db_2.js"></script>
 
-    // 원본 데이터에 고유 인덱스 부여
-    const originalList = (typeof VOCAB_DB !== "undefined" ? VOCAB_DB : []).map((item, idx) => ({
-      ...item,
-      id: item.word
-    }));
+<script>
+  const ALL_VOCAB = [
+    ...(typeof VOCAB_DB !== "undefined" ? VOCAB_DB : []),
+    ...(typeof VOCAB_DB_2 !== "undefined" ? VOCAB_DB_2 : [])
+  ];
+
+  // 기존 코드의 VOCAB_DB 부분을 ALL_VOCAB으로 변경
+  const originalList = ALL_VOCAB.map((item, idx) => ({
+    ...item,
+    id: item.word
+  }));
 
     let workingList = [...originalList];
     let currentIndex = 0;
