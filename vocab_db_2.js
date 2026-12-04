@@ -1,5 +1,3 @@
-// 일본어 신자체 단어 데이터베이스 2탄 (총 69개 - 기존 1탄 198개와 중복 제외)
-// index.html에서 <script src="vocab_db_2.js"></script> 로 연결하면 바로 학습할 수 있습니다.
 const VOCAB_DB = [
   {
     "word": "縮める",
