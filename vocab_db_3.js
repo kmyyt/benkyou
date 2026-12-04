@@ -1,6 +1,3 @@
-import json
-import os
-
 vocab_db_3 = [
     {"word": "拡大", "reading": "かくだい", "meaning": "확대", "examples": [
         {"ja": "スマートフォンの画面を指で拡大(かくだい)して見る。", "ko": "스마트폰 화면을 손가락으로 확대해서 보다."},
