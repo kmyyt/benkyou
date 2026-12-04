@@ -12,10 +12,41 @@
       --primary-hover: #1d4ed8;
       --text-main: #1e293b;
       --text-sub: #64748b;
+      --text-meaning: #334155;
       --border: #e2e8f0;
-      --success: #10b981;
-      --warning: #f59e0b;
+      --surface-muted: #f1f5f9;
+      --surface-ex: #f8fafc;
+      --badge-bg: #e0e7ff;
+      --deck-bg: #eef2ff;
+      --deck-text: #4338ca;
+      --tts-bg: #eff6ff;
+      --tts-border: #bfdbfe;
+      --tts-hover: #dbeafe;
+      --fav-active: #f59e0b;
+      --fav-bg: #fef3c7;
       --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-meaning: #cbd5e1;
+      --border: #334155;
+      --surface-muted: #334155;
+      --surface-ex: #0f172a;
+      --badge-bg: #1e3a8a;
+      --deck-bg: #312e81;
+      --deck-text: #c7d2fe;
+      --tts-bg: #1e3a8a;
+      --tts-border: #1d4ed8;
+      --tts-hover: #1d4ed8;
+      --fav-active: #fbbf24;
+      --fav-bg: #451a03;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
     }
 
     * {
@@ -33,6 +64,7 @@
       flex-direction: column;
       align-items: center;
       padding: 24px 16px;
+      transition: background-color 0.2s, color 0.2s;
     }
 
     .container {
@@ -49,6 +81,12 @@
       gap: 10px;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     h1 {
       font-size: 1.25rem;
       font-weight: 700;
@@ -56,12 +94,32 @@
     }
 
     .badge {
-      background: #e0e7ff;
+      background: var(--badge-bg);
       color: var(--primary);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
+    }
+
+    [data-theme="dark"] .badge {
+      color: #93c5fd;
+    }
+
+    .theme-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-muted);
     }
 
     /* 상단 컨트롤 바 */
@@ -81,7 +139,7 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 0.9rem;
-      background: #fff;
+      background: var(--card-bg);
       color: var(--text-main);
     }
 
@@ -97,7 +155,7 @@
     }
 
     .toolbar button:hover {
-      background: #f1f5f9;
+      background: var(--surface-muted);
     }
 
     /* 진행률 바 */
@@ -116,7 +174,7 @@
     .progress-bar {
       width: 100%;
       height: 8px;
-      background: #e2e8f0;
+      background: var(--border);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -153,7 +211,7 @@
       gap: 8px;
     }
 
-    .header-left {
+    .header-left, .header-right {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -163,7 +221,8 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 6px;
-      background: #f1f5f9;
+      background: var(--surface-muted);
+      color: var(--text-main);
     }
 
     .side-indicator.back-mode {
@@ -171,13 +230,40 @@
       color: #b45309;
     }
 
+    [data-theme="dark"] .side-indicator.back-mode {
+      background: #451a03;
+      color: #fbbf24;
+    }
+
     .deck-tag {
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 6px;
-      background: #eef2ff;
-      color: #4338ca;
+      background: var(--deck-bg);
+      color: var(--deck-text);
       font-size: 0.8rem;
+    }
+
+    .fav-btn {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      line-height: 1.2;
+      transition: all 0.15s;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .fav-btn.active {
+      background: var(--fav-bg);
+      color: var(--fav-active);
+      border-color: var(--fav-active);
     }
 
     .status-tag {
@@ -188,8 +274,8 @@
     }
 
     .status-unknown {
-      background: #f1f5f9;
-      color: #64748b;
+      background: var(--surface-muted);
+      color: var(--text-sub);
     }
 
     .status-known {
@@ -197,9 +283,19 @@
       color: #065f46;
     }
 
+    [data-theme="dark"] .status-known {
+      background: #064e3b;
+      color: #6ee7b7;
+    }
+
     .status-review {
       background: #fee2e2;
       color: #991b1b;
+    }
+
+    [data-theme="dark"] .status-review {
+      background: #7f1d1d;
+      color: #fca5a5;
     }
 
     /* 앞면 스타일 */
@@ -218,8 +314,12 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--text-main);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       line-height: 1.2;
+    }
+
+    .front-tts-btn {
+      margin-bottom: 14px;
     }
 
     .tap-hint {
@@ -242,7 +342,7 @@
       padding-bottom: 16px;
       margin-bottom: 16px;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
@@ -262,9 +362,9 @@
     .back-meaning {
       font-size: 1.15rem;
       font-weight: 600;
-      color: #334155;
+      color: var(--text-meaning);
       width: 100%;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .examples-list {
@@ -275,10 +375,18 @@
     }
 
     .example-item {
-      background: #f8fafc;
+      background: var(--surface-ex);
       padding: 12px 14px;
       border-radius: 10px;
       border-left: 3px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .example-content {
+      flex: 1;
     }
 
     .ex-ja {
@@ -292,6 +400,28 @@
     .ex-ko {
       font-size: 0.9rem;
       color: var(--text-sub);
+    }
+
+    .ex-tts-btn {
+      background: var(--tts-bg);
+      color: var(--primary);
+      border: 1px solid var(--tts-border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ex-tts-btn:hover {
+      background: var(--tts-hover);
+    }
+
+    [data-theme="dark"] .ex-tts-btn,
+    [data-theme="dark"] .tts-btn {
+      color: #93c5fd;
     }
 
     /* 하단 버튼 컨트롤 */
@@ -323,7 +453,7 @@
     }
 
     .btn-nav:hover {
-      background: #f1f5f9;
+      background: var(--surface-muted);
     }
 
     .btn-flip {
@@ -352,6 +482,15 @@
       background: #fecaca;
     }
 
+    [data-theme="dark"] .btn-review {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+
+    [data-theme="dark"] .btn-review:hover {
+      background: #991b1b;
+    }
+
     .btn-known {
       background: #d1fae5;
       color: #065f46;
@@ -361,27 +500,40 @@
       background: #a7f3d0;
     }
 
+    [data-theme="dark"] .btn-known {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+
+    [data-theme="dark"] .btn-known:hover {
+      background: #065f46;
+    }
+
     .shortcut-guide {
       margin-top: 16px;
       text-align: center;
       font-size: 0.8rem;
       color: var(--text-sub);
+      line-height: 1.5;
     }
 
     .tts-btn {
-      background: #eff6ff;
+      background: var(--tts-bg);
       color: var(--primary);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--tts-border);
       border-radius: 8px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      margin-left: auto;
     }
 
     .tts-btn:hover {
-      background: #dbeafe;
+      background: var(--tts-hover);
+    }
+
+    .back-top .tts-btn {
+      margin-left: auto;
     }
 
     @media (max-width: 480px) {
@@ -399,7 +551,10 @@
   <div class="container">
     <header>
       <h1>🇯🇵 일본어 신자체 한자 플래시카드</h1>
-      <span class="badge" id="totalBadge">총 0단어</span>
+      <div class="header-actions">
+        <span class="badge" id="totalBadge">총 0단어</span>
+        <button class="theme-btn" id="themeToggleBtn" type="button" title="테마 전환">🌙 다크모드</button>
+      </div>
     </header>
 
     <div class="toolbar">
@@ -408,6 +563,7 @@
       </select>
       <select id="filterSelect" title="학습 상태 필터">
         <option value="all">전체 상태</option>
+        <option value="favorites">⭐ 즐겨찾기만</option>
         <option value="unmastered">미암기 + 복습필요</option>
         <option value="review">복습필요만</option>
         <option value="known">암기완료만</option>
@@ -420,7 +576,7 @@
     <div class="progress-wrap">
       <div class="progress-info">
         <span id="counterText">0 / 0</span>
-        <span id="statsText">암기완료: 0 | 복습필요: 0</span>
+        <span id="statsText">⭐ 0 | 암기완료: 0 | 복습필요: 0</span>
       </div>
       <div class="progress-bar">
         <div class="progress-fill" id="progressFill"></div>
@@ -434,11 +590,15 @@
           <span class="side-indicator" id="sideIndicator">앞면 · 한자</span>
           <span class="deck-tag" id="deckTag">1탄</span>
         </div>
-        <span class="status-tag status-unknown" id="statusTag">학습 전</span>
+        <div class="header-right">
+          <button class="fav-btn" id="favBtn" type="button" title="즐겨찾기 토글 (F)">☆</button>
+          <span class="status-tag status-unknown" id="statusTag">학습 전</span>
+        </div>
       </div>
 
       <div class="front-view" id="frontView">
         <div class="kanji-word" id="frontWord">-</div>
+        <button class="tts-btn front-tts-btn" id="frontSpeakBtn" type="button">🔊 단어 읽기 (R)</button>
         <div class="tap-hint">카드를 클릭하거나 [Space] 키를 눌러 뜻과 예문 확인</div>
       </div>
 
@@ -446,7 +606,7 @@
         <div class="back-top">
           <span class="back-kanji" id="backWord">-</span>
           <span class="back-reading" id="backReading">-</span>
-          <button class="tts-btn" id="speakBtn" type="button">🔊 발음 듣기</button>
+          <button class="tts-btn" id="speakBtn" type="button">🔊 단어 읽기 (R)</button>
           <div class="back-meaning" id="backMeaning">-</div>
         </div>
         <ul class="examples-list" id="examplesList"></ul>
@@ -465,24 +625,47 @@
     </div>
 
     <div class="shortcut-guide">
-      단축키: [Space / Enter] 앞·뒷면 전환 · [← / →] 이전·다음 단어 · [1] 복습 필요 · [2] 암기 완료
+      단축키: [Space / Enter] 앞·뒷면 전환 · [← / →] 이전·다음 · [R] 단어 읽기 · [F] 즐겨찾기 · [1] 복습 · [2] 암기
     </div>
   </div>
 
   <!--
     [새 단어장 파일 추가 방법]
-    1. 새 파일(예: vocab_db_3.js)을 만들고 맨 위 줄을 const VOCAB_DB_3 = [ ... ]; 로 저장합니다.
-    2. 아래에 <script src="vocab_db_3.js"></script> 한 줄만 추가하면 자동으로 통합 및 세트 필터에 등록됩니다! (최대 20탄까지 자동 인식)
+    1. 새 파일(예: vocab_db_5.js)을 만들고 맨 위 줄을 const VOCAB_DB_5 = [ ... ]; 로 저장합니다.
+    2. 아래에 <script src="vocab_db_5.js"></script> 한 줄만 추가하면 자동으로 통합 및 세트 필터에 등록됩니다! (최대 20탄까지 자동 인식)
   -->
   <script src="vocab_db.js"></script>
   <script src="vocab_db_2.js"></script>
   <script src="vocab_db_3.js"></script>
   <script src="vocab_db_4.js"></script>
-  <!-- <script src="vocab_db_3.js"></script> -->
 
   <script>
     const STORAGE_KEY = "jp_kanji_flashcard_status_v1";
+    const FAV_STORAGE_KEY = "jp_kanji_flashcard_fav_v1";
+    const THEME_STORAGE_KEY = "jp_kanji_flashcard_theme_v1";
+
     let statusMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let favMap = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || "{}");
+
+    // 테마 초기화
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    function applyTheme(theme) {
+      if (theme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeToggleBtn.textContent = "☀️ 라이트모드";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggleBtn.textContent = "🌙 다크모드";
+      }
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
 
     // 로드된 모든 VOCAB_DB, VOCAB_DB_2, VOCAB_DB_3 ... 를 자동으로 수집
     const loadedDecks = [];
@@ -534,6 +717,7 @@
     const backView = document.getElementById("backView");
     const sideIndicator = document.getElementById("sideIndicator");
     const deckTag = document.getElementById("deckTag");
+    const favBtn = document.getElementById("favBtn");
     const statusTag = document.getElementById("statusTag");
     const frontWord = document.getElementById("frontWord");
     const backWord = document.getElementById("backWord");
@@ -553,6 +737,11 @@
       updateStats();
     }
 
+    function saveFavs() {
+      localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favMap));
+      updateStats();
+    }
+
     function updateStats() {
       const deckVal = deckSelect.value;
       const targetList = deckVal === "all"
@@ -562,12 +751,14 @@
       const total = targetList.length;
       let knownCount = 0;
       let reviewCount = 0;
+      let favCount = 0;
       targetList.forEach(item => {
         if (statusMap[item.id] === "known") knownCount++;
         else if (statusMap[item.id] === "review") reviewCount++;
+        if (favMap[item.id]) favCount++;
       });
       totalBadge.textContent = `총 ${total}단어`;
-      statsText.textContent = `암기완료: ${knownCount} | 복습필요: ${reviewCount}`;
+      statsText.textContent = `⭐ ${favCount} | 암기완료: ${knownCount} | 복습필요: ${reviewCount}`;
     }
 
     function applyFilterAndSearch(keepCurrentWord = false) {
@@ -580,6 +771,8 @@
         if (deckVal !== "all" && item.deckKey !== deckVal) return false;
 
         const st = statusMap[item.id] || "unknown";
+        const isFav = !!favMap[item.id];
+        if (filterVal === "favorites" && !isFav) return false;
         if (filterVal === "unmastered" && st === "known") return false;
         if (filterVal === "review" && st !== "review") return false;
         if (filterVal === "known" && st !== "known") return false;
@@ -621,6 +814,47 @@
       }
     }
 
+    // 일본어 TTS 공통 함수
+    function speakJapanese(rawText) {
+      if (!rawText || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      // 괄호 안 후리가나(예: 総額(そうがく) -> 総額)와 물결표 제거하여 자연스럽게 발음
+      const cleaned = rawText
+        .replace(/\(.*?\)/g, "")
+        .replace(/（.*?）/g, "")
+        .replace(/～/g, "")
+        .trim();
+      const utter = new SpeechSynthesisUtterance(cleaned);
+      utter.lang = "ja-JP";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakWord() {
+      if (workingList.length === 0) return;
+      const item = workingList[currentIndex];
+      speakJapanese(item.word);
+    }
+
+    function toggleFavorite() {
+      if (workingList.length === 0) return;
+      const item = workingList[currentIndex];
+      if (favMap[item.id]) {
+        delete favMap[item.id];
+      } else {
+        favMap[item.id] = true;
+      }
+      saveFavs();
+
+      if (filterSelect.value === "favorites" && !favMap[item.id]) {
+        const prevIdx = currentIndex;
+        applyFilterAndSearch(false);
+        currentIndex = Math.min(prevIdx, Math.max(0, workingList.length - 1));
+        isBack = false;
+      }
+      renderCard();
+    }
+
     function renderCard() {
       updateStats();
 
@@ -633,6 +867,8 @@
         counterText.textContent = "0 / 0";
         progressFill.style.width = "0%";
         deckTag.textContent = "-";
+        favBtn.textContent = "☆";
+        favBtn.classList.remove("active");
         statusTag.textContent = "-";
         statusTag.className = "status-tag status-unknown";
         setSide(false);
@@ -644,8 +880,17 @@
 
       const item = workingList[currentIndex];
       const st = statusMap[item.id] || "unknown";
+      const isFav = !!favMap[item.id];
 
       deckTag.textContent = item.deckLabel;
+
+      if (isFav) {
+        favBtn.textContent = "★";
+        favBtn.classList.add("active");
+      } else {
+        favBtn.textContent = "☆";
+        favBtn.classList.remove("active");
+      }
 
       if (st === "known") {
         statusTag.textContent = "✓ 암기 완료";
@@ -667,10 +912,26 @@
       (item.examples || []).forEach((ex, idx) => {
         const li = document.createElement("li");
         li.className = "example-item";
-        li.innerHTML = `
+
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "example-content";
+        contentDiv.innerHTML = `
           <div class="ex-ja">${idx + 1}. ${ex.ja}</div>
           <div class="ex-ko">${ex.ko}</div>
         `;
+
+        const exSpeakBtn = document.createElement("button");
+        exSpeakBtn.type = "button";
+        exSpeakBtn.className = "ex-tts-btn";
+        exSpeakBtn.textContent = "🔊 듣기";
+        exSpeakBtn.title = "이 예문 읽기";
+        exSpeakBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakJapanese(ex.ja);
+        });
+
+        li.appendChild(contentDiv);
+        li.appendChild(exSpeakBtn);
         examplesList.appendChild(li);
       });
 
@@ -702,7 +963,7 @@
       saveStatus();
 
       const filterVal = filterSelect.value;
-      if (filterVal !== "all") {
+      if (filterVal !== "all" && filterVal !== "favorites") {
         const prevIdx = currentIndex;
         applyFilterAndSearch(false);
         currentIndex = Math.min(prevIdx, Math.max(0, workingList.length - 1));
@@ -713,19 +974,8 @@
       }
     }
 
-    function speakWord() {
-      if (workingList.length === 0 || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const item = workingList[currentIndex];
-      const textToSpeak = item.word.replace(/～/g, "");
-      const utter = new SpeechSynthesisUtterance(textToSpeak);
-      utter.lang = "ja-JP";
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    }
-
     document.getElementById("flashcard").addEventListener("click", (e) => {
-      if (e.target.closest("#speakBtn")) return;
+      if (e.target.closest("button")) return;
       if (!isBack) {
         setSide(true);
       }
@@ -739,9 +989,20 @@
     document.getElementById("prevBtn").addEventListener("click", goPrev);
     document.getElementById("markReviewBtn").addEventListener("click", () => markCurrent("review"));
     document.getElementById("markKnownBtn").addEventListener("click", () => markCurrent("known"));
+
+    document.getElementById("frontSpeakBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakWord();
+    });
+
     document.getElementById("speakBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       speakWord();
+    });
+
+    favBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleFavorite();
     });
 
     document.getElementById("shuffleBtn").addEventListener("click", () => {
@@ -773,6 +1034,12 @@
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
         goPrev();
+      } else if (e.key === "r" || e.key === "R" || e.key === "ㄱ") {
+        e.preventDefault();
+        speakWord();
+      } else if (e.key === "f" || e.key === "F" || e.key === "ㄹ") {
+        e.preventDefault();
+        toggleFavorite();
       } else if (e.key === "1") {
         markCurrent("review");
       } else if (e.key === "2") {
