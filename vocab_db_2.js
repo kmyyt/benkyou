@@ -1,4 +1,4 @@
-const VOCAB_DB = [
+const VOCAB_DB_2 = [
   {
     "word": "縮める",
     "reading": "ちぢめる",
