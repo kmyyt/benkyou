@@ -100,12 +100,6 @@
       background: #f1f5f9;
     }
 
-    .toolbar button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
     /* 진행률 바 */
     .progress-wrap {
       margin-bottom: 16px;
@@ -134,7 +128,7 @@
       transition: width 0.25s ease;
     }
 
-    /* 독립형 플래시카드 영역 (회전 애니메이션 없이 즉시 전환) */
+    /* 독립형 플래시카드 영역 */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -156,6 +150,13 @@
       align-items: center;
       font-size: 0.85rem;
       color: var(--text-sub);
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .side-indicator {
@@ -168,6 +169,15 @@
     .side-indicator.back-mode {
       background: #fef3c7;
       color: #b45309;
+    }
+
+    .deck-tag {
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 0.8rem;
     }
 
     .status-tag {
@@ -393,8 +403,11 @@
     </header>
 
     <div class="toolbar">
-      <select id="filterSelect" title="학습 필터">
-        <option value="all">전체 단어</option>
+      <select id="deckSelect" title="단어장 세트 선택">
+        <option value="all">전체 통합 세트</option>
+      </select>
+      <select id="filterSelect" title="학습 상태 필터">
+        <option value="all">전체 상태</option>
         <option value="unmastered">미암기 + 복습필요</option>
         <option value="review">복습필요만</option>
         <option value="known">암기완료만</option>
@@ -417,7 +430,10 @@
     <!-- 독립형 카드 영역: 다음 카드로 넘어가면 무조건 앞면(한자)만 초기화되어 표시됨 -->
     <div class="card" id="flashcard">
       <div class="card-header">
-        <span class="side-indicator" id="sideIndicator">앞면 · 한자</span>
+        <div class="header-left">
+          <span class="side-indicator" id="sideIndicator">앞면 · 한자</span>
+          <span class="deck-tag" id="deckTag">1탄</span>
+        </div>
         <span class="status-tag status-unknown" id="statusTag">학습 전</span>
       </div>
 
@@ -453,29 +469,69 @@
     </div>
   </div>
 
-<!-- 분리된 단어 데이터베이스 파일 로드 -->
-<script src="vocab_db.js"></script>
-<script src="vocab_db_2.js"></script>
+  <!--
+    [새 단어장 파일 추가 방법]
+    1. 새 파일(예: vocab_db_3.js)을 만들고 맨 위 줄을 const VOCAB_DB_3 = [ ... ]; 로 저장합니다.
+    2. 아래에 <script src="vocab_db_3.js"></script> 한 줄만 추가하면 자동으로 통합 및 세트 필터에 등록됩니다! (최대 20탄까지 자동 인식)
+  -->
+  <script src="vocab_db.js"></script>
+  <script src="vocab_db_2.js"></script>
+  <!-- <script src="vocab_db_3.js"></script> -->
 
-<script>
-  const ALL_VOCAB = [
-    ...(typeof VOCAB_DB !== "undefined" ? VOCAB_DB : []),
-    ...(typeof VOCAB_DB_2 !== "undefined" ? VOCAB_DB_2 : [])
-  ];
+  <script>
+    const STORAGE_KEY = "jp_kanji_flashcard_status_v1";
+    let statusMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
-  // 기존 코드의 VOCAB_DB 부분을 ALL_VOCAB으로 변경
-  const originalList = ALL_VOCAB.map((item, idx) => ({
-    ...item,
-    id: item.word
-  }));
+    // 로드된 모든 VOCAB_DB, VOCAB_DB_2, VOCAB_DB_3 ... 를 자동으로 수집
+    const loadedDecks = [];
+    if (typeof VOCAB_DB !== "undefined" && Array.isArray(VOCAB_DB)) {
+      loadedDecks.push({ key: "deck_1", label: "1탄", items: VOCAB_DB });
+    }
+    for (let i = 2; i <= 20; i++) {
+      try {
+        const arr = window.eval(`typeof VOCAB_DB_${i} !== "undefined" ? VOCAB_DB_${i} : null`);
+        if (Array.isArray(arr)) {
+          loadedDecks.push({ key: `deck_${i}`, label: `${i}탄`, items: arr });
+        }
+      } catch (e) {}
+    }
+
+    // 중복 제거하면서 전체 목록 구축
+    const seenWords = new Set();
+    const originalList = [];
+    loadedDecks.forEach(deck => {
+      deck.items.forEach(item => {
+        if (!seenWords.has(item.word)) {
+          seenWords.add(item.word);
+          originalList.push({
+            ...item,
+            id: item.word,
+            deckKey: deck.key,
+            deckLabel: deck.label
+          });
+        }
+      });
+    });
+
+    // 세트 선택 드롭다운 옵션 동적 생성
+    const deckSelect = document.getElementById("deckSelect");
+    deckSelect.innerHTML = `<option value="all">전체 통합 (${originalList.length}단어)</option>`;
+    loadedDecks.forEach(deck => {
+      const count = originalList.filter(x => x.deckKey === deck.key).length;
+      const opt = document.createElement("option");
+      opt.value = deck.key;
+      opt.textContent = `${deck.label} (${count}단어)`;
+      deckSelect.appendChild(opt);
+    });
 
     let workingList = [...originalList];
     let currentIndex = 0;
-    let isBack = false; // 항상 false(앞면)로 시작하며, 카드 이동 시 무조건 false로 리셋
+    let isBack = false;
 
     const frontView = document.getElementById("frontView");
     const backView = document.getElementById("backView");
     const sideIndicator = document.getElementById("sideIndicator");
+    const deckTag = document.getElementById("deckTag");
     const statusTag = document.getElementById("statusTag");
     const frontWord = document.getElementById("frontWord");
     const backWord = document.getElementById("backWord");
@@ -496,10 +552,15 @@
     }
 
     function updateStats() {
-      const total = originalList.length;
+      const deckVal = deckSelect.value;
+      const targetList = deckVal === "all"
+        ? originalList
+        : originalList.filter(item => item.deckKey === deckVal);
+
+      const total = targetList.length;
       let knownCount = 0;
       let reviewCount = 0;
-      originalList.forEach(item => {
+      targetList.forEach(item => {
         if (statusMap[item.id] === "known") knownCount++;
         else if (statusMap[item.id] === "review") reviewCount++;
       });
@@ -509,10 +570,13 @@
 
     function applyFilterAndSearch(keepCurrentWord = false) {
       const prevWord = workingList[currentIndex]?.id;
+      const deckVal = deckSelect.value;
       const filterVal = filterSelect.value;
       const keyword = searchInput.value.trim().toLowerCase();
 
       workingList = originalList.filter(item => {
+        if (deckVal !== "all" && item.deckKey !== deckVal) return false;
+
         const st = statusMap[item.id] || "unknown";
         if (filterVal === "unmastered" && st === "known") return false;
         if (filterVal === "review" && st !== "review") return false;
@@ -566,6 +630,7 @@
         examplesList.innerHTML = "";
         counterText.textContent = "0 / 0";
         progressFill.style.width = "0%";
+        deckTag.textContent = "-";
         statusTag.textContent = "-";
         statusTag.className = "status-tag status-unknown";
         setSide(false);
@@ -578,7 +643,8 @@
       const item = workingList[currentIndex];
       const st = statusMap[item.id] || "unknown";
 
-      // 상태 뱃지 업데이트
+      deckTag.textContent = item.deckLabel;
+
       if (st === "known") {
         statusTag.textContent = "✓ 암기 완료";
         statusTag.className = "status-tag status-known";
@@ -590,10 +656,7 @@
         statusTag.className = "status-tag status-unknown";
       }
 
-      // 앞면 데이터
       frontWord.textContent = item.word;
-
-      // 뒷면 데이터
       backWord.textContent = item.word;
       backReading.textContent = item.reading;
       backMeaning.textContent = item.meaning;
@@ -609,25 +672,23 @@
         examplesList.appendChild(li);
       });
 
-      // 진행도 업데이트
       counterText.textContent = `${currentIndex + 1} / ${workingList.length}`;
       const pct = ((currentIndex + 1) / workingList.length) * 100;
       progressFill.style.width = `${pct}%`;
 
-      // 독립 표시 보장: 새 카드로 이동할 때마다 항상 앞면부터 보여줌
       setSide(isBack);
     }
 
     function goNext() {
       if (workingList.length === 0) return;
-      isBack = false; // 다음 단어 넘어갈 때 뒷면 노출 방지 (즉시 앞면 초기화)
+      isBack = false;
       currentIndex = (currentIndex + 1) % workingList.length;
       renderCard();
     }
 
     function goPrev() {
       if (workingList.length === 0) return;
-      isBack = false; // 이전 단어 넘어갈 때 뒷면 노출 방지 (즉시 앞면 초기화)
+      isBack = false;
       currentIndex = (currentIndex - 1 + workingList.length) % workingList.length;
       renderCard();
     }
@@ -638,7 +699,6 @@
       statusMap[item.id] = state;
       saveStatus();
 
-      // 필터가 걸려있는 경우 목록 갱신 후 자연스럽게 다음 단어 표시
       const filterVal = filterSelect.value;
       if (filterVal !== "all") {
         const prevIdx = currentIndex;
@@ -651,12 +711,10 @@
       }
     }
 
-    // 일본어 음성 읽기 (Web Speech API)
     function speakWord() {
       if (workingList.length === 0 || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const item = workingList[currentIndex];
-      // 후리가나(첫 번째 읽기) 또는 한자 발음
       const textToSpeak = item.word.replace(/～/g, "");
       const utter = new SpeechSynthesisUtterance(textToSpeak);
       utter.lang = "ja-JP";
@@ -664,7 +722,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // 이벤트 연결
     document.getElementById("flashcard").addEventListener("click", (e) => {
       if (e.target.closest("#speakBtn")) return;
       if (!isBack) {
@@ -699,10 +756,10 @@
       applyFilterAndSearch(false);
     });
 
+    deckSelect.addEventListener("change", () => applyFilterAndSearch(false));
     filterSelect.addEventListener("change", () => applyFilterAndSearch(false));
     searchInput.addEventListener("input", () => applyFilterAndSearch(false));
 
-    // 키보드 단축키
     document.addEventListener("keydown", (e) => {
       if (document.activeElement === searchInput) return;
       if (e.code === "Space" || e.code === "Enter") {
@@ -721,7 +778,6 @@
       }
     });
 
-    // 초기 렌더링
     renderCard();
   </script>
 </body>
