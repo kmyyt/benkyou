@@ -1,5 +1,3 @@
-// 일본어 신자체 단어 데이터베이스 4탄 (총 118개 - 기존 1~3탄 393개와 중복 없음)
-// index_v2.html 하단에 <script src="vocab_db_4.js"></script> 한 줄만 추가하면 바로 연결됩니다.
 const VOCAB_DB_4 = [
   {
     "word": "悪条件",
